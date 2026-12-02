@@ -422,11 +422,6 @@
     {
      "url": "http://jin115.com/index.rdf",
      "title": "オレ的ゲーム速報＠刃"
-    },
-    {
-     "url": "https://kuragebunch.com/atom",
-     "title": "くらげバンチ",
-     "found": "2026-12-02"
     }
    ]
   },
@@ -462,6 +457,11 @@
     {
      "title": "となりのヤングジャンプ",
      "url": "https://tonarinoyj.jp/atom",
+     "found": "2026-12-02"
+    },
+    {
+     "url": "https://kuragebunch.com/atom",
+     "title": "くらげバンチ",
      "found": "2026-12-02"
     }
    ]

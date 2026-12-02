@@ -127,6 +127,19 @@ public class MainActivity extends Activity {
     private final List<Feeds.Item> items = new ArrayList<>();   // 新しい順
     private final List<Feeds.Item> shown = new ArrayList<>();   // 絞り込み後に一覧に出すもの
     private final Set<String> readLinks = new LinkedHashSet<>();
+
+    /** おすすめサイトの一覧（自動で集めたカテゴリと RSS）。7日ごとに GitHub から読み直す */
+    private Catalog catalog = new Catalog();
+    private static final long CATALOG_CHECK_MS = 7L * 24 * 60 * 60 * 1000;
+    /**
+     * 「すべて」を表示しているときに混ぜる、登録していないカテゴリ（おすすめサイトの一覧から更新のたびに1つ選ぶ）。
+     * discoveryItems はそのカテゴリのサイトの記事で、登録したサイトの記事（items）とは別に持つ
+     */
+    private String discoveryCat = null;
+    private final List<Feeds.Item> discoveryItems = new ArrayList<>();
+    private static final int MAX_DISCOVERY = 300;
+    private static final int DISCOVERY_EVERY = 4;
+    private final java.util.Random random = new java.util.Random();
     /** 絞り込み。null はすべて、"cat:カテゴリ名" はカテゴリ、それ以外はサイトの RSS の URL */
     private String filter = null;
     private int fontLevel = FONT_DEFAULT;
@@ -221,8 +234,10 @@ public class MainActivity extends Activity {
         setContentView(root);
         applyFonts(root);
 
+        loadCatalog();
         loadState();
         applyFilter();
+        updateCatalog();
         // 配色やフォントを切り替えて画面を作り直したときは、設定の画面に戻す
         if (savedInstanceState != null && "settings".equals(savedInstanceState.getString("screen"))) {
             openSettings();
@@ -323,8 +338,7 @@ public class MainActivity extends Activity {
             title.setText(it.title);
             // 未読は太字、既読は細字にし、日時・サイト名の後ろに「既読」と書く（灰色は電子ペーパーで見づらいため使わない）
             title.setTypeface(read ? fontRegular : fontBold);
-            String time = it.time > 0 ? fmt.format(new Date(it.time)) : "";
-            meta.setText(time + "　" + siteName(it) + (read ? "　既読" : ""));
+            meta.setText(metaText(it, fmt) + (read ? "　既読" : ""));
             return row;
         }
     }
@@ -337,7 +351,28 @@ public class MainActivity extends Activity {
     private String siteName(Feeds.Item it) {
         Feed f = feedOf(it.feedUrl);
         if (f != null && !f.title.isEmpty()) return f.title;
+        Catalog.Site s = catalog.find(it.feedUrl);
+        if (s != null) return s.title;
         return it.site == null ? "" : it.site;
+    }
+
+    /** 記事のカテゴリ。登録したサイトはそのカテゴリ、登録していないサイトはおすすめサイトの一覧のカテゴリ */
+    private String categoryOf(Feeds.Item it) {
+        Feed f = feedOf(it.feedUrl);
+        if (f != null) return f.cat;
+        Catalog.Site s = catalog.find(it.feedUrl);
+        return s != null ? s.cat : "";
+    }
+
+    /** 記事のタイトルの下に出す「日時　カテゴリ　サイト名」。分からないものは飛ばす */
+    private String metaText(Feeds.Item it, SimpleDateFormat fmt) {
+        StringBuilder sb = new StringBuilder();
+        for (String s : new String[]{it.time > 0 ? fmt.format(new Date(it.time)) : "", categoryOf(it), siteName(it)}) {
+            if (s == null || s.isEmpty()) continue;
+            if (sb.length() > 0) sb.append("　");
+            sb.append(s);
+        }
+        return sb.toString();
     }
 
     private boolean matchesFilter(Feeds.Item it) {
@@ -359,6 +394,25 @@ public class MainActivity extends Activity {
         }
         shown.clear();
         for (Feeds.Item it : items) if (matchesFilter(it)) shown.add(it);
+        // 「すべて」のときは、登録していないカテゴリの記事を、登録したサイトの記事 DISCOVERY_EVERY 件ごとに1件ずつ新しい順に挟む。
+        // 日時の順に混ぜると、更新の多いサイトの記事に埋もれて目に入らないため
+        if (filter == null && !discoveryItems.isEmpty()) {
+            Set<String> links = new HashSet<>();
+            for (Feeds.Item it : items) links.add(it.link);
+            List<Feeds.Item> extra = new ArrayList<>();
+            for (Feeds.Item it : discoveryItems) {
+                if (!links.contains(it.link) && feedOf(it.feedUrl) == null) extra.add(it);
+            }
+            List<Feeds.Item> mixed = new ArrayList<>();
+            int e = 0;
+            for (int i = 0; i < shown.size(); i++) {
+                mixed.add(shown.get(i));
+                if ((i + 1) % DISCOVERY_EVERY == 0 && e < extra.size()) mixed.add(extra.get(e++));
+            }
+            while (e < extra.size()) mixed.add(extra.get(e++));
+            shown.clear();
+            shown.addAll(mixed);
+        }
         String label = "すべて";
         if (filter != null && filter.startsWith("cat:")) {
             label = filter.substring(4);
@@ -457,20 +511,35 @@ public class MainActivity extends Activity {
         getSharedPreferences(PREFS, MODE_PRIVATE).edit().putString("expanded", arr.toString()).apply();
     }
 
-    /** 登録したすべてのサイトの RSS を同時に読み、記事一覧に新しい記事を加える */
+    /**
+     * 登録したすべてのサイトの RSS を同時に読み、記事一覧に新しい記事を加える。
+     * あわせて、おすすめサイトの一覧から登録していないカテゴリを1つ選び、そのサイトの RSS も読む
+     * （「すべて」の一覧に混ぜて、新しいサイトを見つけられるようにするため）
+     */
     private void refresh() {
         if (refreshing) return;
-        if (feeds.isEmpty()) {
+        String nextCat = pickDiscoveryCat();
+        Set<String> discoverUrls = new HashSet<>();
+        final List<Feed> targets = new ArrayList<>(feeds);
+        Catalog.Category cc = nextCat == null ? null : catalog.category(nextCat);
+        if (cc != null) {
+            for (Catalog.Site s : cc.sites) {
+                if (feedOf(s.url) != null || !discoverUrls.add(s.url)) continue;
+                targets.add(new Feed(s.url, s.title, s.cat));
+            }
+        }
+        if (targets.isEmpty()) {
             toast("サイトが登録されていません。設定で追加してください");
             return;
         }
         refreshing = true;
-        final List<Feed> targets = new ArrayList<>(feeds);
         final int[] done = {0};
         final List<Feeds.Item> got = new ArrayList<>();
+        final List<Feeds.Item> gotDiscovery = new ArrayList<>();
         final List<String> failed = new ArrayList<>();
         refreshBtn.setLabel("0/" + targets.size());
         for (Feed f : targets) {
+            final boolean discovery = discoverUrls.contains(f.url);
             pool.execute(() -> {
                 Feeds.Result r = null;
                 try {
@@ -479,29 +548,78 @@ public class MainActivity extends Activity {
                 final Feeds.Result res = r;
                 main.post(() -> {
                     done[0]++;
-                    if (res == null) {
+                    if (discovery) {
+                        // 登録していないサイトは、読めなくても知らせない
+                        if (res != null) gotDiscovery.addAll(res.items);
+                    } else if (res == null) {
                         failed.add(f.title);
                     } else {
                         got.addAll(res.items);
                         if (f.title.isEmpty() && res.siteTitle != null) f.title = res.siteTitle;
                     }
                     refreshBtn.setLabel(done[0] + "/" + targets.size());
-                    if (done[0] == targets.size()) finishRefresh(got, failed);
+                    if (done[0] == targets.size()) finishRefresh(got, failed, nextCat, gotDiscovery);
                 });
             });
         }
     }
 
-    private void finishRefresh(List<Feeds.Item> got, List<String> failed) {
+    private void finishRefresh(List<Feeds.Item> got, List<String> failed, String nextCat, List<Feeds.Item> gotDiscovery) {
         refreshing = false;
         refreshBtn.setLabel(null);
         int added = mergeItems(got);
+        // 選んだカテゴリの記事が1件も読めなかったときは、前に選んだカテゴリの記事を残す
+        boolean newDiscovery = nextCat != null && !gotDiscovery.isEmpty();
+        if (newDiscovery) setDiscovery(nextCat, gotDiscovery);
         saveState();
         getSharedPreferences(PREFS, MODE_PRIVATE).edit().putLong("lastRefresh", System.currentTimeMillis()).apply();
         applyFilter();
         String msg = "新着 " + added + " 件";
+        if (newDiscovery) msg += "\n「" + nextCat + "」の記事を混ぜました";
         if (!failed.isEmpty()) msg += "\n読み込めなかったサイト：" + TextUtils.join("、", failed);
         toast(msg);
+    }
+
+    /**
+     * おすすめサイトの一覧から、登録していないカテゴリを1つ選ぶ。同じ名前のカテゴリがあるもの、
+     * 中のサイトを1つでも登録しているものは外す。前回と同じカテゴリはなるべく選ばない。なければ null
+     */
+    private String pickDiscoveryCat() {
+        List<String> cand = new ArrayList<>();
+        for (Catalog.Category c : catalog.categories) {
+            if (categories.contains(c.name)) continue;
+            boolean registered = false;
+            for (Catalog.Site s : c.sites) {
+                if (feedOf(s.url) != null) { registered = true; break; }
+            }
+            if (!registered) cand.add(c.name);
+        }
+        if (cand.size() > 1) cand.remove(discoveryCat);
+        return cand.isEmpty() ? null : cand.get(random.nextInt(cand.size()));
+    }
+
+    /** 「すべて」に混ぜるカテゴリと記事を入れ替える */
+    private void setDiscovery(String cat, List<Feeds.Item> got) {
+        discoveryCat = cat;
+        discoveryItems.clear();
+        Set<String> known = new HashSet<>();
+        long now = System.currentTimeMillis();
+        for (Feeds.Item it : got) {
+            if (!known.add(it.link)) continue;
+            if (it.time <= 0) it.time = now;
+            discoveryItems.add(it);
+        }
+        Collections.sort(discoveryItems, (a, b) -> Long.compare(b.time, a.time));
+        while (discoveryItems.size() > MAX_DISCOVERY) discoveryItems.remove(discoveryItems.size() - 1);
+    }
+
+    /** 「すべて」に混ぜていた記事のうち、登録したサイトのものを、登録したサイトの記事に移す */
+    private void moveDiscoveryToItems() {
+        List<Feeds.Item> moved = new ArrayList<>();
+        for (Feeds.Item it : discoveryItems) if (feedOf(it.feedUrl) != null) moved.add(it);
+        if (moved.isEmpty()) return;
+        discoveryItems.removeAll(moved);
+        mergeItems(moved);
     }
 
     /** 取得した記事を一覧に加える。加えた件数を返す */
@@ -650,7 +768,7 @@ public class MainActivity extends Activity {
         artTitle.setTextSize(FONT_TITLE_SP[fontLevel]);
         artTitle.setText(it.title == null ? "" : it.title);
         artMeta.setTextSize(FONT_META_SP[fontLevel]);
-        artMeta.setText((it.time > 0 ? fmt.format(new Date(it.time)) + "　" : "") + siteName(it));
+        artMeta.setText(metaText(it, fmt));
 
         android.text.SpannableStringBuilder body = new android.text.SpannableStringBuilder();
         if (shown.notice != null) {
@@ -916,6 +1034,11 @@ public class MainActivity extends Activity {
         saveState();
         applyFilter();
         show(listScreen);
+        // おすすめのサイトから追加したサイトの記事を読み込む
+        if (catalogAdded) {
+            catalogAdded = false;
+            refresh();
+        }
     }
 
     private void renderSettings() {
@@ -1006,7 +1129,155 @@ public class MainActivity extends Activity {
         add.addView(addBtn, alp);
         settingsRows.addView(add);
 
+        // おすすめのサイト。自動で集めた RSS をカテゴリごとに並べる。カテゴリの名前を押すとその下にサイトの一覧を開く
+        if (!catalog.categories.isEmpty()) {
+            String date = catalog.updated.isEmpty() ? "" : "（" + catalog.updated.replace('-', '/') + " 更新）";
+            settingsRows.addView(sectionLabel("おすすめのサイト" + date));
+            LinearLayout rec = panel();
+            boolean first = true;
+            for (Catalog.Category c : catalog.categories) {
+                if (!first) rec.addView(divider());
+                first = false;
+                rec.addView(catalogCategoryRow(c));
+                if (!c.name.equals(catalogOpen)) continue;
+                for (Catalog.Site s : c.sites) {
+                    rec.addView(divider());
+                    rec.addView(catalogSiteRow(s));
+                }
+            }
+            settingsRows.addView(rec);
+        }
+
         applyFonts(settingsRows);
+    }
+
+    /** 設定画面で、おすすめのサイトの一覧を開いているカテゴリ。null はどれも開いていない */
+    private String catalogOpen = null;
+    /** 設定画面でおすすめのサイトを追加したか。追加したら、設定を閉じたときに更新する */
+    private boolean catalogAdded = false;
+
+    /**
+     * おすすめのサイトのカテゴリの1行。左に開閉の矢印とカテゴリ名・登録済みの数／サイト数、
+     * 右に「まとめて追加」ボタン（すべて登録済みなら「登録済み」の文字）を置く。
+     */
+    private View catalogCategoryRow(Catalog.Category c) {
+        LinearLayout row = new LinearLayout(this);
+        row.setOrientation(LinearLayout.HORIZONTAL);
+        row.setGravity(Gravity.CENTER_VERTICAL);
+        row.setPadding(0, 0, dp(10), 0);
+        boolean open = c.name.equals(catalogOpen);
+        row.setBackgroundColor(open ? P.selBg : P.card);
+        int registered = 0;
+        for (Catalog.Site s : c.sites) if (feedOf(s.url) != null) registered++;
+
+        LinearLayout head = new LinearLayout(this);
+        head.setOrientation(LinearLayout.HORIZONTAL);
+        head.setGravity(Gravity.CENTER_VERTICAL);
+        head.setPadding(dp(10), dp(6), dp(8), dp(6));
+        head.setMinimumHeight(dp(52));
+        ImageView arrow = new ImageView(this);
+        arrow.setImageResource(open ? R.drawable.ic_expand : R.drawable.ic_collapsed);
+        arrow.setColorFilter(open ? P.onSel : P.sub);
+        head.addView(arrow, new LinearLayout.LayoutParams(dp(22), dp(22)));
+        TextView name = new TextView(this);
+        name.setText(c.name + "（" + (registered > 0 ? registered + "/" : "") + c.sites.size() + "）");
+        name.setTextColor(open ? P.onSel : P.text);
+        name.setTextSize(14);
+        name.setPadding(dp(8), 0, 0, 0);
+        head.addView(name);
+        head.setOnClickListener(v -> {
+            catalogOpen = open ? null : c.name;
+            renderSettings();
+        });
+        row.addView(head, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+
+        if (registered == c.sites.size()) {
+            row.addView(registeredMark(open), smallButtonParams());
+        } else {
+            final int rest = c.sites.size() - registered;
+            row.addView(pill("まとめて追加", v -> confirmAddCatalogCategory(c, rest)),
+                    smallButtonParams());
+        }
+        return row;
+    }
+
+    /** おすすめのサイトの1行。字下げしてサイト名と URL を出し、右に「追加」ボタン（登録済みなら「登録済み」の文字）を置く */
+    private View catalogSiteRow(Catalog.Site s) {
+        LinearLayout row = new LinearLayout(this);
+        row.setOrientation(LinearLayout.HORIZONTAL);
+        row.setGravity(Gravity.CENTER_VERTICAL);
+        row.setPadding(dp(40), dp(10), dp(10), dp(10));
+
+        LinearLayout texts = new LinearLayout(this);
+        texts.setOrientation(LinearLayout.VERTICAL);
+        TextView name = new TextView(this);
+        name.setText(s.title);
+        name.setTextColor(P.text);
+        name.setTextSize(14);
+        TextView url = new TextView(this);
+        url.setText(s.url);
+        url.setTextColor(P.sub);
+        url.setTextSize(11);
+        url.setSingleLine(true);
+        url.setEllipsize(TextUtils.TruncateAt.MIDDLE);
+        texts.addView(name);
+        texts.addView(url);
+        row.addView(texts, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+
+        Feed f = feedOf(s.url);
+        if (f != null) {
+            row.addView(registeredMark(false), smallButtonParams());
+        } else {
+            row.addView(pill("追加", v -> chooseCategory("「" + s.title + "」を入れるカテゴリ",
+                    cat -> addCatalogSites(java.util.Collections.singletonList(s), cat), null)), smallButtonParams());
+        }
+        return row;
+    }
+
+    /** 登録済みのサイト・カテゴリの右端に出す文字 */
+    private TextView registeredMark(boolean onSel) {
+        TextView t = new TextView(this);
+        t.setText("登録済み");
+        t.setTextSize(13);
+        t.setTextColor(onSel ? P.onSel : P.sub);
+        t.setGravity(Gravity.CENTER);
+        t.setPadding(dp(8), 0, dp(4), 0);
+        return t;
+    }
+
+    /** おすすめのカテゴリを、同じ名前のカテゴリとして、まだ登録していないサイトごと追加する */
+    private void confirmAddCatalogCategory(Catalog.Category c, int count) {
+        boolean exists = categories.contains(c.name);
+        new AlertDialog.Builder(this, android.R.style.Theme_Material_Light_Dialog_Alert)
+                .setMessage((exists ? "カテゴリ「" + c.name + "」に" : "カテゴリ「" + c.name + "」を作り、")
+                        + "まだ登録していない " + count + " サイトを追加します。")
+                .setPositiveButton("追加する", (d, w) -> {
+                    if (!categories.contains(c.name)) {
+                        int at = categories.indexOf(CAT_ADDED);
+                        categories.add(at < 0 ? categories.size() : at, c.name);
+                    }
+                    addCatalogSites(c.sites, c.name);
+                })
+                .setNegativeButton("やめる", null)
+                .show();
+    }
+
+    /** おすすめのサイトを、まだ登録していないものだけ cat に登録する */
+    private void addCatalogSites(List<Catalog.Site> sites, String cat) {
+        int n = 0;
+        String last = "";
+        for (Catalog.Site s : sites) {
+            if (feedOf(s.url) != null) continue;
+            feeds.add(new Feed(s.url, s.title, cat));
+            last = s.title;
+            n++;
+        }
+        if (n == 0) return;
+        catalogAdded = true;
+        moveDiscoveryToItems();
+        saveState();
+        renderSettings();
+        toast((n == 1 ? "「" + last + "」" : n + " サイト") + "を「" + cat + "」に追加しました。\n設定を閉じると記事を読み込みます");
     }
 
     /** サイトの1行。カテゴリの行の下に字下げして表示し、右に「移動」「削除」ボタンを置く */
@@ -1278,6 +1549,103 @@ public class MainActivity extends Activity {
 
     // ================= 保存と読み込み =================
 
+    /**
+     * おすすめサイトの一覧を読む。GitHub から読んで保存したもの（files/catalog.json）があればそれを使い、
+     * なければ（またはアプリに入れてあるものの方が新しければ）アプリに入れてある assets/catalog.json を使う
+     */
+    private void loadCatalog() {
+        Catalog bundled = new Catalog();
+        try {
+            bundled = Catalog.parse(readAsset("catalog.json"));
+        } catch (Exception ignored) { }
+        catalog = bundled;
+        File f = new File(getFilesDir(), "catalog.json");
+        if (!f.exists()) return;
+        try {
+            Catalog saved = Catalog.parse(readFile(f));
+            if (!saved.categories.isEmpty() && saved.updated.compareTo(bundled.updated) >= 0) catalog = saved;
+        } catch (Exception ignored) { }
+    }
+
+    /** 前回 GitHub から読んでから7日たっていれば、おすすめサイトの一覧を読み直す */
+    private void updateCatalog() {
+        SharedPreferences sp = getSharedPreferences(PREFS, MODE_PRIVATE);
+        if (System.currentTimeMillis() - sp.getLong("catalogChecked", 0) < CATALOG_CHECK_MS) return;
+        final File file = new File(getFilesDir(), "catalog.json");
+        pool.execute(() -> {
+            String body;
+            try {
+                body = Catalog.download();
+            } catch (Exception e) {
+                return; // 読めなかったときは、次に起動したときにもう一度読む
+            }
+            File tmp = new File(file.getPath() + ".tmp");
+            try (FileOutputStream out = new FileOutputStream(tmp)) {
+                out.write(body.getBytes(StandardCharsets.UTF_8));
+            } catch (Exception e) {
+                return;
+            }
+            //noinspection ResultOfMethodCallIgnored
+            tmp.renameTo(file);
+            main.post(() -> {
+                sp.edit().putLong("catalogChecked", System.currentTimeMillis()).apply();
+                loadCatalog();
+                adapter.notifyDataSetChanged();
+                if (settingsScreen.getVisibility() == View.VISIBLE) renderSettings();
+            });
+        });
+    }
+
+    private static String readFile(File f) throws java.io.IOException {
+        try (FileInputStream in = new FileInputStream(f)) {
+            byte[] buf = new byte[(int) f.length()];
+            int off = 0, n;
+            while (off < buf.length && (n = in.read(buf, off, buf.length - off)) > 0) off += n;
+            return new String(buf, 0, off, StandardCharsets.UTF_8);
+        }
+    }
+
+    private static JSONArray itemsToJson(List<Feeds.Item> list) throws org.json.JSONException {
+        JSONArray ia = new JSONArray();
+        for (Feeds.Item it : list) {
+            JSONObject o = new JSONObject();
+            o.put("l", it.link);
+            o.put("t", it.title);
+            o.put("s", it.site == null ? "" : it.site);
+            o.put("f", it.feedUrl);
+            o.put("d", it.time);
+            ia.put(o);
+        }
+        return ia;
+    }
+
+    private static void itemsFromJson(JSONArray arr, List<Feeds.Item> into) throws org.json.JSONException {
+        for (int i = 0; i < arr.length(); i++) {
+            JSONObject o = arr.getJSONObject(i);
+            Feeds.Item it = new Feeds.Item();
+            it.link = o.getString("l");
+            it.title = o.getString("t");
+            it.site = o.optString("s", "");
+            it.feedUrl = o.optString("f", "");
+            it.time = o.optLong("d", 0);
+            into.add(it);
+        }
+    }
+
+    /** data を file に書く。書きかけのファイルが残らないよう、別名で書いてから名前を変える */
+    private void writeFileLater(File file, byte[] data) {
+        pool.execute(() -> {
+            File tmp = new File(file.getPath() + ".tmp");
+            try (FileOutputStream out = new FileOutputStream(tmp)) {
+                out.write(data);
+            } catch (Exception ex) {
+                return;
+            }
+            //noinspection ResultOfMethodCallIgnored
+            tmp.renameTo(file);
+        });
+    }
+
     private void loadState() {
         SharedPreferences p = getSharedPreferences(PREFS, MODE_PRIVATE);
         fontLevel = Math.max(0, Math.min(FONT_BODY_SP.length - 1, p.getInt("font", FONT_DEFAULT)));
@@ -1329,21 +1697,16 @@ public class MainActivity extends Activity {
 
         File f = new File(getFilesDir(), "items.json");
         if (f.exists()) {
-            try (FileInputStream in = new FileInputStream(f)) {
-                byte[] buf = new byte[(int) f.length()];
-                int off = 0, n;
-                while (off < buf.length && (n = in.read(buf, off, buf.length - off)) > 0) off += n;
-                JSONArray arr = new JSONArray(new String(buf, 0, off, StandardCharsets.UTF_8));
-                for (int i = 0; i < arr.length(); i++) {
-                    JSONObject o = arr.getJSONObject(i);
-                    Feeds.Item it = new Feeds.Item();
-                    it.link = o.getString("l");
-                    it.title = o.getString("t");
-                    it.site = o.optString("s", "");
-                    it.feedUrl = o.optString("f", "");
-                    it.time = o.optLong("d", 0);
-                    items.add(it);
-                }
+            try {
+                itemsFromJson(new JSONArray(readFile(f)), items);
+            } catch (Exception ignored) { }
+        }
+        File df = new File(getFilesDir(), "discovery.json");
+        if (df.exists()) {
+            try {
+                JSONObject o = new JSONObject(readFile(df));
+                discoveryCat = o.isNull("cat") ? null : o.optString("cat");
+                itemsFromJson(o.getJSONArray("items"), discoveryItems);
             } catch (Exception ignored) { }
         }
         saveState();
@@ -1370,28 +1733,13 @@ public class MainActivity extends Activity {
             if (filter == null) e.remove("filter"); else e.putString("filter", filter);
             e.apply();
 
-            JSONArray ia = new JSONArray();
-            for (Feeds.Item it : items) {
-                JSONObject o = new JSONObject();
-                o.put("l", it.link);
-                o.put("t", it.title);
-                o.put("s", it.site == null ? "" : it.site);
-                o.put("f", it.feedUrl);
-                o.put("d", it.time);
-                ia.put(o);
-            }
-            final byte[] data = ia.toString().getBytes(StandardCharsets.UTF_8);
-            final File file = new File(getFilesDir(), "items.json");
-            pool.execute(() -> {
-                File tmp = new File(file.getPath() + ".tmp");
-                try (FileOutputStream out = new FileOutputStream(tmp)) {
-                    out.write(data);
-                } catch (Exception ex) {
-                    return;
-                }
-                //noinspection ResultOfMethodCallIgnored
-                tmp.renameTo(file);
-            });
+            writeFileLater(new File(getFilesDir(), "items.json"),
+                    itemsToJson(items).toString().getBytes(StandardCharsets.UTF_8));
+            JSONObject disc = new JSONObject();
+            disc.put("cat", discoveryCat == null ? JSONObject.NULL : discoveryCat);
+            disc.put("items", itemsToJson(discoveryItems));
+            writeFileLater(new File(getFilesDir(), "discovery.json"),
+                    disc.toString().getBytes(StandardCharsets.UTF_8));
         } catch (Exception ignored) { }
     }
 

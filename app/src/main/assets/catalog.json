@@ -1,0 +1,743 @@
+{
+ "updated": "2026-12-02",
+ "categories": [
+  {
+   "name": "ニュース総合",
+   "feeds": [
+    {
+     "url": "https://www.nhk.or.jp/rss/news/cat0.xml",
+     "title": "NHKONEニュース"
+    },
+    {
+     "url": "https://news.yahoo.co.jp/rss/topics/top-picks.xml",
+     "title": "Yahoo!ニュース・トピックス - 主要"
+    },
+    {
+     "url": "https://www.asahi.com/rss/asahi/newsheadlines.rdf",
+     "title": "朝日新聞"
+    },
+    {
+     "url": "https://mainichi.jp/rss/etc/mainichi-flash.rss",
+     "title": "毎日新聞 ニュース速報"
+    },
+    {
+     "url": "https://www.jiji.com/rss/ranking.rdf",
+     "title": "jiji.comアクセスランキング"
+    },
+    {
+     "url": "https://www.j-cast.com/index.xml",
+     "title": "J-CASTニュース"
+    },
+    {
+     "url": "https://www.huffingtonpost.jp/feeds/index.xml",
+     "title": "ハフポスト日本版"
+    },
+    {
+     "url": "https://bunshun.jp/list/feed/rss",
+     "title": "文春オンライン"
+    },
+    {
+     "url": "https://b.hatena.ne.jp/hotentry.rss",
+     "title": "はてなブックマーク - 人気エントリー - 総合"
+    },
+    {
+     "url": "https://b.hatena.ne.jp/hotentry/social.rss",
+     "title": "はてなブックマーク - 人気エントリー - 世の中"
+    }
+   ]
+  },
+  {
+   "name": "政治・社会",
+   "feeds": [
+    {
+     "url": "https://www.nhk.or.jp/rss/news/cat4.xml",
+     "title": "NHKONEニュース|政治"
+    },
+    {
+     "url": "https://www.nhk.or.jp/rss/news/cat1.xml",
+     "title": "NHKONEニュース|社会"
+    },
+    {
+     "url": "https://news.yahoo.co.jp/rss/topics/domestic.xml",
+     "title": "Yahoo!ニュース・トピックス - 国内"
+    },
+    {
+     "url": "https://gendai.media/list/feed/rss",
+     "title": "現代ビジネス"
+    },
+    {
+     "url": "https://dot.asahi.com/list/feed/rss",
+     "title": "AERA DIGITAL（アエラデジタル）"
+    }
+   ]
+  },
+  {
+   "name": "国際",
+   "feeds": [
+    {
+     "url": "https://www.nhk.or.jp/rss/news/cat6.xml",
+     "title": "NHKONEニュース|国際"
+    },
+    {
+     "url": "https://news.yahoo.co.jp/rss/topics/world.xml",
+     "title": "Yahoo!ニュース・トピックス - 国際"
+    },
+    {
+     "url": "https://feeds.bbci.co.uk/japanese/rss.xml",
+     "title": "BBC Japanese"
+    },
+    {
+     "url": "http://feeds.cnn.co.jp/rss/cnn/cnn.rdf",
+     "title": "国際ニュース - CNN.co.jp"
+    }
+   ]
+  },
+  {
+   "name": "経済・ビジネス",
+   "feeds": [
+    {
+     "url": "https://www.nhk.or.jp/rss/news/cat5.xml",
+     "title": "NHKONEニュース|経済"
+    },
+    {
+     "url": "https://news.yahoo.co.jp/rss/topics/business.xml",
+     "title": "Yahoo!ニュース・トピックス - 経済"
+    },
+    {
+     "url": "https://toyokeizai.net/list/feed/rss",
+     "title": "東洋経済オンライン"
+    },
+    {
+     "url": "https://diamond.jp/list/feed/rss/dol",
+     "title": "ダイヤモンド・オンライン - 新着記事"
+    },
+    {
+     "url": "https://president.jp/list/rss",
+     "title": "PRESIDENT Online"
+    },
+    {
+     "url": "https://rss.itmedia.co.jp/rss/2.0/business.xml",
+     "title": "ITmedia ビジネスオンライン 最新記事一覧"
+    },
+    {
+     "url": "https://business.nikkei.com/rss/sns/nb.rdf",
+     "title": "日経ビジネス電子版"
+    },
+    {
+     "url": "https://www.businessinsider.jp/feed/index.xml",
+     "title": "Business Insider Japan"
+    },
+    {
+     "url": "https://b.hatena.ne.jp/hotentry/economics.rss",
+     "title": "はてなブックマーク - 人気エントリー - 政治と経済"
+    },
+    {
+     "url": "https://newstsukuba.jp/feed/",
+     "title": "NEWSつくば",
+     "found": "2026-12-02"
+    }
+   ]
+  },
+  {
+   "name": "テック・ガジェット",
+   "feeds": [
+    {
+     "url": "https://rss.itmedia.co.jp/rss/2.0/mobile.xml",
+     "title": "ITmedia Mobile 最新記事一覧"
+    },
+    {
+     "url": "https://rss.itmedia.co.jp/rss/2.0/pcuser.xml",
+     "title": "ITmedia PC USER 最新記事一覧"
+    },
+    {
+     "url": "https://k-tai.watch.impress.co.jp/data/rss/1.0/ktw/feed.rdf",
+     "title": "ケータイ Watch"
+    },
+    {
+     "url": "https://av.watch.impress.co.jp/data/rss/1.0/avw/feed.rdf",
+     "title": "AV Watch"
+    },
+    {
+     "url": "https://forest.watch.impress.co.jp/data/rss/1.0/wf/feed.rdf",
+     "title": "窓の杜"
+    },
+    {
+     "url": "https://news.mynavi.jp/rss/index",
+     "title": "マイナビニュース"
+    },
+    {
+     "url": "https://smhn.info/feed",
+     "title": "すまほん!!"
+    },
+    {
+     "url": "https://getnews.jp/feed/ext/orig",
+     "title": "ガジェット通信 GetNews"
+    },
+    {
+     "url": "https://gadget.phileweb.com/feed/",
+     "title": "Gadget Gate"
+    },
+    {
+     "url": "https://www.gizmodo.jp/index.xml",
+     "title": "ギズモード・ジャパン"
+    },
+    {
+     "url": "https://gigazine.net/news/rss_2.0/",
+     "title": "GIGAZINE"
+    },
+    {
+     "url": "https://pc.watch.impress.co.jp/data/rss/1.0/pcw/feed.rdf",
+     "title": "PC Watch"
+    },
+    {
+     "url": "https://ascii.jp/rss.xml",
+     "title": "ASCII.jp － トップ"
+    },
+    {
+     "url": "https://getnavi.jp/feed/",
+     "title": "GetNavi web ゲットナビ"
+    }
+   ]
+  },
+  {
+   "name": "IT・開発",
+   "feeds": [
+    {
+     "url": "https://b.hatena.ne.jp/hotentry/it.rss",
+     "title": "はてなブックマーク - 人気エントリー - テクノロジー"
+    },
+    {
+     "url": "https://qiita.com/popular-items/feed",
+     "title": "Qiita - 人気の記事"
+    },
+    {
+     "url": "https://zenn.dev/feed",
+     "title": "Zennのトレンド"
+    },
+    {
+     "url": "https://gihyo.jp/feed/rss2",
+     "title": "gihyo.jp"
+    },
+    {
+     "url": "https://codezine.jp/rss/new/20/index.xml",
+     "title": "CodeZine:新着一覧"
+    },
+    {
+     "url": "https://dev.classmethod.jp/feed/",
+     "title": "DevelopersIO"
+    },
+    {
+     "url": "https://rss.itmedia.co.jp/rss/2.0/enterprise.xml",
+     "title": "ITmedia エンタープライズ 最新記事一覧"
+    },
+    {
+     "url": "https://enterprisezine.jp/rss/new/20/index.xml",
+     "title": "EnterpriseZine:新着一覧"
+    },
+    {
+     "url": "https://www.publickey1.jp/atom.xml",
+     "title": "Publickey"
+    },
+    {
+     "url": "https://rss.itmedia.co.jp/rss/2.0/ait.xml",
+     "title": "＠IT 全フォーラム 最新記事一覧"
+    },
+    {
+     "url": "https://internet.watch.impress.co.jp/data/rss/1.0/iw/feed.rdf",
+     "title": "INTERNET Watch"
+    },
+    {
+     "url": "https://rss.itmedia.co.jp/rss/2.0/news_bursts.xml",
+     "title": "ITmedia NEWS 最新記事一覧"
+    },
+    {
+     "url": "https://nou-yunyun.hatenablog.com/feed",
+     "title": "電脳塵芥",
+     "found": "2026-12-02"
+    },
+    {
+     "url": "https://www.watch.impress.co.jp/data/rss/1.0/ipw/feed.rdf",
+     "title": "Impress Watch",
+     "found": "2026-12-02"
+    },
+    {
+     "url": "https://karino2.github.io/feed.xml",
+     "title": "なーんだ、ただの水たまりじゃないか",
+     "found": "2026-12-02"
+    }
+   ]
+  },
+  {
+   "name": "AI",
+   "feeds": [
+    {
+     "url": "https://rss.itmedia.co.jp/rss/2.0/aiplus.xml",
+     "title": "ITmedia AI＋ 最新記事一覧"
+    },
+    {
+     "url": "https://ainow.ai/feed/",
+     "title": "AI専門ニュースメディア AINOW"
+    },
+    {
+     "url": "https://zenn.dev/topics/llm/feed",
+     "title": "Zennの「大規模言語モデル」のフィード"
+    },
+    {
+     "url": "https://zenn.dev/topics/ai/feed",
+     "title": "Zennの「AI」のフィード"
+    },
+    {
+     "url": "https://qiita.com/tags/ai/feed",
+     "title": "AIタグが付けられた新着記事 - Qiita"
+    },
+    {
+     "url": "https://www.technologyreview.jp/feed/",
+     "title": "MITテクノロジーレビュー"
+    },
+    {
+     "url": "https://openai.com/news/rss.xml",
+     "title": "OpenAI News"
+    },
+    {
+     "url": "https://huggingface.co/blog/feed.xml",
+     "title": "Hugging Face - Blog"
+    },
+    {
+     "url": "https://blog.google/technology/ai/rss/",
+     "title": "Google AI ブログ"
+    }
+   ]
+  },
+  {
+   "name": "海外テック（英語）",
+   "feeds": [
+    {
+     "url": "https://hnrss.org/frontpage",
+     "title": "Hacker News: Front Page"
+    },
+    {
+     "url": "https://www.theverge.com/rss/index.xml",
+     "title": "The Verge"
+    },
+    {
+     "url": "https://feeds.arstechnica.com/arstechnica/index",
+     "title": "Ars Technica"
+    },
+    {
+     "url": "https://techcrunch.com/feed/",
+     "title": "TechCrunch"
+    },
+    {
+     "url": "https://www.wired.com/feed/rss",
+     "title": "WIRED"
+    },
+    {
+     "url": "https://www.engadget.com/rss.xml",
+     "title": "Engadget"
+    },
+    {
+     "url": "https://9to5mac.com/feed/",
+     "title": "9to5Mac"
+    },
+    {
+     "url": "https://9to5google.com/feed/",
+     "title": "9to5Google"
+    }
+   ]
+  },
+  {
+   "name": "科学・宇宙",
+   "feeds": [
+    {
+     "url": "https://www.nhk.or.jp/rss/news/cat3.xml",
+     "title": "NHKONEニュース|科学・文化"
+    },
+    {
+     "url": "https://news.yahoo.co.jp/rss/topics/science.xml",
+     "title": "Yahoo!ニュース・トピックス - 科学"
+    },
+    {
+     "url": "https://sorae.info/feed",
+     "title": "sorae 宇宙へのポータルサイト"
+    },
+    {
+     "url": "https://nazology.kusuguru.co.jp/feed",
+     "title": "ナゾロジー"
+    },
+    {
+     "url": "https://karapaia.com/index.rdf",
+     "title": "カラパイア"
+    },
+    {
+     "url": "https://scienceportal.jst.go.jp/feed/",
+     "title": "サイエンスポータル"
+    },
+    {
+     "url": "https://www.astroarts.co.jp/article/feed.atom",
+     "title": "AstroArts Topics"
+    }
+   ]
+  },
+  {
+   "name": "ゲーム",
+   "feeds": [
+    {
+     "url": "https://www.4gamer.net/rss/index.xml",
+     "title": "4Gamer.net − 最新記事"
+    },
+    {
+     "url": "https://game.watch.impress.co.jp/data/rss/1.0/gmw/feed.rdf",
+     "title": "GAME Watch"
+    },
+    {
+     "url": "https://automaton-media.com/feed/",
+     "title": "AUTOMATON"
+    },
+    {
+     "url": "https://www.gamespark.jp/rss/index.rdf",
+     "title": "Game*Spark"
+    },
+    {
+     "url": "https://www.inside-games.jp/rss/index.rdf",
+     "title": "INSIDE"
+    },
+    {
+     "url": "https://b.hatena.ne.jp/hotentry/game.rss",
+     "title": "はてなブックマーク - 人気エントリー - アニメとゲーム"
+    },
+    {
+     "url": "http://blog.esuteru.com/index.rdf",
+     "title": "はちま起稿"
+    },
+    {
+     "url": "http://jin115.com/index.rdf",
+     "title": "オレ的ゲーム速報＠刃"
+    }
+   ]
+  },
+  {
+   "name": "アニメ・漫画",
+   "feeds": [
+    {
+     "url": "https://natalie.mu/comic/feed/news",
+     "title": "コミックナタリー - 最新ニュース"
+    },
+    {
+     "url": "https://animeanime.jp/rss/index.rdf",
+     "title": "アニメ！"
+    },
+    {
+     "url": "http://yaraon-blog.com/feed",
+     "title": "やらおん！"
+    },
+    {
+     "url": "https://mantan-web.jp/index.rss",
+     "title": "MANTANWEB（まんたんウェブ）"
+    },
+    {
+     "url": "https://shonenjumpplus.com/atom",
+     "title": "少年ジャンプ＋",
+     "found": "2026-12-02"
+    },
+    {
+     "url": "https://www.sunday-webry.com/atom",
+     "title": "サンデーうぇぶり",
+     "found": "2026-12-02"
+    },
+    {
+     "url": "https://tonarinoyj.jp/atom",
+     "title": "となりのヤングジャンプ",
+     "found": "2026-12-02"
+    }
+   ]
+  },
+  {
+   "name": "映画・音楽・エンタメ",
+   "feeds": [
+    {
+     "url": "https://news.yahoo.co.jp/rss/topics/entertainment.xml",
+     "title": "Yahoo!ニュース・トピックス - エンタメ"
+    },
+    {
+     "url": "https://natalie.mu/music/feed/news",
+     "title": "音楽ナタリー - 最新ニュース"
+    },
+    {
+     "url": "https://natalie.mu/eiga/feed/news",
+     "title": "映画ナタリー - 最新ニュース"
+    },
+    {
+     "url": "https://natalie.mu/owarai/feed/news",
+     "title": "お笑いナタリー - 最新ニュース"
+    },
+    {
+     "url": "https://natalie.mu/stage/feed/news",
+     "title": "ステージナタリー - 最新ニュース"
+    },
+    {
+     "url": "https://www.cinematoday.jp/index.xml",
+     "title": "シネマトゥデイ"
+    },
+    {
+     "url": "https://b.hatena.ne.jp/hotentry/entertainment.rss",
+     "title": "はてなブックマーク - 人気エントリー - エンタメ"
+    },
+    {
+     "url": "https://amass.jp/rss/new",
+     "title": "amass - ニュース",
+     "found": "2026-12-02"
+    }
+   ]
+  },
+  {
+   "name": "スポーツ",
+   "feeds": [
+    {
+     "url": "https://www.nhk.or.jp/rss/news/cat7.xml",
+     "title": "NHK ニュース｜スポーツ"
+    },
+    {
+     "url": "https://news.yahoo.co.jp/rss/topics/sports.xml",
+     "title": "Yahoo!ニュース・トピックス - スポーツ"
+    },
+    {
+     "url": "https://www.soccer-king.jp/RSS.rdf",
+     "title": "サッカーキング - ニュース"
+    },
+    {
+     "url": "https://full-count.jp/feed/",
+     "title": "Full-Count（フルカウント）"
+    },
+    {
+     "url": "https://baseballking.jp/feed",
+     "title": "BASEBALL KING"
+    },
+    {
+     "url": "http://blog.livedoor.jp/livejupiter2/index.rdf",
+     "title": "なんJ（まとめては）いかんのか？"
+    },
+    {
+     "url": "https://number.bunshun.jp/list/rsssports",
+     "title": "スポーツコラム - Number Web - ナンバー"
+    }
+   ]
+  },
+  {
+   "name": "2chまとめ",
+   "feeds": [
+    {
+     "url": "http://matometanews.com/index.rdf",
+     "title": "まとめたニュース"
+    },
+    {
+     "url": "http://burusoku-vip.com/index.rdf",
+     "title": "ぶる速-VIP"
+    },
+    {
+     "url": "http://blog.livedoor.jp/rock1963roll/index.rdf",
+     "title": "なんJ PRIDE"
+    },
+    {
+     "url": "http://workingnews.blog117.fc2.com/?xml",
+     "title": "働くモノニュース : 人生VIP職人ブログwww"
+    },
+    {
+     "url": "http://www.negisoku.com/index.rdf",
+     "title": "ネギ速"
+    },
+    {
+     "url": "http://blog.livedoor.jp/dqnplus/index.rdf",
+     "title": "痛いニュース(ﾉ∀`)"
+    },
+    {
+     "url": "http://hamusoku.com/index.rdf",
+     "title": "ハムスター速報"
+    },
+    {
+     "url": "http://alfalfalfa.com/index.rdf",
+     "title": "アルファルファモザイク＠ネットニュースのまとめ"
+    },
+    {
+     "url": "http://news4vip.livedoor.biz/index.rdf",
+     "title": "【2ch】ニュー速クオリティ"
+    },
+    {
+     "url": "http://blog.livedoor.jp/news23vip/index.rdf",
+     "title": "VIPPERな俺"
+    },
+    {
+     "url": "http://blog.livedoor.jp/nwknews/index.rdf",
+     "title": "哲学ニュースnwk"
+    },
+    {
+     "url": "http://blog.livedoor.jp/kinisoku/index.rdf",
+     "title": "キニ速"
+    },
+    {
+     "url": "http://world-fusigi.net/index.rdf",
+     "title": "不思議.net - 5ch(2ch)まとめサイト"
+    },
+    {
+     "url": "http://gahalog.2chblog.jp/index.rdf",
+     "title": "ガハろぐNewsヽ(･ω･)/ｽﾞｺｰ"
+    },
+    {
+     "url": "http://rabitsokuhou.2chblog.jp/index.rdf",
+     "title": "ラビット速報"
+    },
+    {
+     "url": "http://blog.livedoor.jp/goldennews/index.rdf",
+     "title": "ゴールデンタイムズ"
+    },
+    {
+     "url": "http://blog.livedoor.jp/itsoku/index.rdf",
+     "title": "IT速報"
+    }
+   ]
+  },
+  {
+   "name": "暮らし・ライフハック",
+   "feeds": [
+    {
+     "url": "https://www.lifehacker.jp/feed/index.xml",
+     "title": "ライフハッカー・ジャパン"
+    },
+    {
+     "url": "https://b.hatena.ne.jp/hotentry/life.rss",
+     "title": "はてなブックマーク - 人気エントリー - 暮らし"
+    },
+    {
+     "url": "https://b.hatena.ne.jp/hotentry/knowledge.rss",
+     "title": "はてなブックマーク - 人気エントリー - 学び"
+    },
+    {
+     "url": "https://b.hatena.ne.jp/hotentry/fun.rss",
+     "title": "はてなブックマーク - 人気エントリー - おもしろ"
+    },
+    {
+     "url": "https://limo.media/list/feed/rss",
+     "title": "LIMO"
+    },
+    {
+     "url": "https://dailyportalz.jp/feed/headline",
+     "title": "デイリーポータルＺ"
+    },
+    {
+     "url": "https://rocketnews24.com/feed/",
+     "title": "ロケットニュース24",
+     "found": "2026-12-02"
+    },
+    {
+     "url": "https://soredoko.jp/feed",
+     "title": "ソレドコ",
+     "found": "2026-12-02"
+    },
+    {
+     "url": "https://dictionary.sanseido-publ.co.jp/feed",
+     "title": "三省堂 WORD-WISE WEB -Dictionaries & Beyond-",
+     "found": "2026-12-02"
+    }
+   ]
+  },
+  {
+   "name": "グルメ",
+   "feeds": [
+    {
+     "url": "https://news.cookpad.com/feeds/news.rss",
+     "title": "クックパッドニュース"
+    },
+    {
+     "url": "https://www.hotpepper.jp/mesitsu/feed",
+     "title": "メシ通"
+    },
+    {
+     "url": "https://macaro-ni.jp/rss/pickup.rss",
+     "title": "macaroni[グルメニュース]"
+    }
+   ]
+  },
+  {
+   "name": "旅行・乗りもの",
+   "feeds": [
+    {
+     "url": "https://travel.watch.impress.co.jp/data/rss/1.0/trw/feed.rdf",
+     "title": "トラベル Watch"
+    },
+    {
+     "url": "https://www.traicy.com/feed",
+     "title": "TRAICY（トライシー）"
+    },
+    {
+     "url": "https://www.aviationwire.jp/feed",
+     "title": "Aviation Wire"
+    },
+    {
+     "url": "https://tabiris.com/feed/",
+     "title": "旅行総合研究所タビリス"
+    },
+    {
+     "url": "https://tetsudo-shimbun.com/rss2.xml",
+     "title": "鉄道新聞"
+    }
+   ]
+  },
+  {
+   "name": "車・バイク",
+   "feeds": [
+    {
+     "url": "https://www.webcartop.jp/feed/",
+     "title": "WEB CARTOP"
+    },
+    {
+     "url": "https://kuruma-news.jp/feed",
+     "title": "くるまのニュース"
+    },
+    {
+     "url": "https://bestcarweb.jp/feed",
+     "title": "ベストカーWeb"
+    },
+    {
+     "url": "https://car.watch.impress.co.jp/data/rss/1.0/car/feed.rdf",
+     "title": "Car Watch"
+    },
+    {
+     "url": "https://response.jp/rss/index.rdf",
+     "title": "レスポンス"
+    },
+    {
+     "url": "https://www.autocar.jp/feed",
+     "title": "AUTOCAR JAPAN"
+    },
+    {
+     "url": "https://bike-news.jp/feed",
+     "title": "バイクのニュース"
+    }
+   ]
+  },
+  {
+   "name": "カメラ",
+   "feeds": [
+    {
+     "url": "https://petapixel.com/feed/",
+     "title": "PetaPixel"
+    },
+    {
+     "url": "https://www.dpreview.com/feeds/news.xml",
+     "title": "DPReview"
+    },
+    {
+     "url": "https://nikonrumors.com/feed/",
+     "title": "Nikon Rumors"
+    },
+    {
+     "url": "https://dc.watch.impress.co.jp/data/rss/1.0/dcw/feed.rdf",
+     "title": "デジカメ Watch"
+    },
+    {
+     "url": "https://asobinet.com/feed/",
+     "title": "とるなら"
+    }
+   ]
+  }
+ ]
+}

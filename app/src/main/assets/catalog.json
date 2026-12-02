@@ -132,8 +132,8 @@
      "title": "はてなブックマーク - 人気エントリー - 政治と経済"
     },
     {
-     "url": "https://newstsukuba.jp/feed/",
      "title": "NEWSつくば",
+     "url": "https://newstsukuba.jp/feed/",
      "found": "2026-12-02"
     }
    ]
@@ -251,18 +251,28 @@
      "title": "ITmedia NEWS 最新記事一覧"
     },
     {
-     "url": "https://nou-yunyun.hatenablog.com/feed",
      "title": "電脳塵芥",
+     "url": "https://nou-yunyun.hatenablog.com/feed",
      "found": "2026-12-02"
     },
     {
-     "url": "https://www.watch.impress.co.jp/data/rss/1.0/ipw/feed.rdf",
      "title": "Impress Watch",
+     "url": "https://www.watch.impress.co.jp/data/rss/1.0/ipw/feed.rdf",
      "found": "2026-12-02"
     },
     {
-     "url": "https://karino2.github.io/feed.xml",
      "title": "なーんだ、ただの水たまりじゃないか",
+     "url": "https://karino2.github.io/feed.xml",
+     "found": "2026-12-02"
+    },
+    {
+     "url": "https://engineers.ntt.com/feed",
+     "title": "NTT docomo Business Engineers' Blog",
+     "found": "2026-12-02"
+    },
+    {
+     "url": "https://tech-blog.tabelog.com/feed",
+     "title": "Tabelog Tech Blog",
      "found": "2026-12-02"
     }
    ]
@@ -412,6 +422,11 @@
     {
      "url": "http://jin115.com/index.rdf",
      "title": "オレ的ゲーム速報＠刃"
+    },
+    {
+     "url": "https://kuragebunch.com/atom",
+     "title": "くらげバンチ",
+     "found": "2026-12-02"
     }
    ]
   },
@@ -419,8 +434,8 @@
    "name": "アニメ・漫画",
    "feeds": [
     {
-     "url": "https://natalie.mu/comic/feed/news",
-     "title": "コミックナタリー - 最新ニュース"
+     "title": "コミックナタリー - 最新ニュース",
+     "url": "https://natalie.mu/comic/feed/news"
     },
     {
      "url": "https://animeanime.jp/rss/index.rdf",
@@ -435,18 +450,18 @@
      "title": "MANTANWEB（まんたんウェブ）"
     },
     {
-     "url": "https://shonenjumpplus.com/atom",
      "title": "少年ジャンプ＋",
+     "url": "https://shonenjumpplus.com/atom",
      "found": "2026-12-02"
     },
     {
-     "url": "https://www.sunday-webry.com/atom",
      "title": "サンデーうぇぶり",
+     "url": "https://www.sunday-webry.com/atom",
      "found": "2026-12-02"
     },
     {
-     "url": "https://tonarinoyj.jp/atom",
      "title": "となりのヤングジャンプ",
+     "url": "https://tonarinoyj.jp/atom",
      "found": "2026-12-02"
     }
    ]
@@ -459,20 +474,20 @@
      "title": "Yahoo!ニュース・トピックス - エンタメ"
     },
     {
-     "url": "https://natalie.mu/music/feed/news",
-     "title": "音楽ナタリー - 最新ニュース"
+     "title": "音楽ナタリー - 最新ニュース",
+     "url": "https://natalie.mu/music/feed/news"
     },
     {
-     "url": "https://natalie.mu/eiga/feed/news",
-     "title": "映画ナタリー - 最新ニュース"
+     "title": "映画ナタリー - 最新ニュース",
+     "url": "https://natalie.mu/eiga/feed/news"
     },
     {
-     "url": "https://natalie.mu/owarai/feed/news",
-     "title": "お笑いナタリー - 最新ニュース"
+     "title": "お笑いナタリー - 最新ニュース",
+     "url": "https://natalie.mu/owarai/feed/news"
     },
     {
-     "url": "https://natalie.mu/stage/feed/news",
-     "title": "ステージナタリー - 最新ニュース"
+     "title": "ステージナタリー - 最新ニュース",
+     "url": "https://natalie.mu/stage/feed/news"
     },
     {
      "url": "https://www.cinematoday.jp/index.xml",
@@ -483,8 +498,8 @@
      "title": "はてなブックマーク - 人気エントリー - エンタメ"
     },
     {
-     "url": "https://amass.jp/rss/new",
      "title": "amass - ニュース",
+     "url": "https://amass.jp/rss/new",
      "found": "2026-12-02"
     }
    ]
@@ -623,18 +638,29 @@
      "title": "デイリーポータルＺ"
     },
     {
-     "url": "https://rocketnews24.com/feed/",
      "title": "ロケットニュース24",
+     "url": "https://rocketnews24.com/feed/",
      "found": "2026-12-02"
     },
     {
-     "url": "https://soredoko.jp/feed",
      "title": "ソレドコ",
+     "url": "https://soredoko.jp/feed",
      "found": "2026-12-02"
     },
     {
-     "url": "https://dictionary.sanseido-publ.co.jp/feed",
      "title": "三省堂 WORD-WISE WEB -Dictionaries & Beyond-",
+     "url": "https://dictionary.sanseido-publ.co.jp/feed",
+     "found": "2026-12-02",
+     "miss": 1
+    },
+    {
+     "url": "https://lfk.hatenablog.com/feed",
+     "title": "Letter from Kyoto",
+     "found": "2026-12-02"
+    },
+    {
+     "url": "https://kaie14.blogspot.com/feeds/posts/default",
+     "title": "蚊居肢",
      "found": "2026-12-02"
     }
    ]

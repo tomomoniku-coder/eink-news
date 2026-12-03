@@ -99,6 +99,9 @@ public final class Extractor {
         List<Element> hit = new ArrayList<>();
         for (Element e : root.getAllElements()) {
             if (e == root) continue;
+            // 文中の要素（span など）は名前で消さない。コメント欄はブロック要素で作られている。
+            // ハムスター速報は本文の中の書き込みを <span class="comment-body"> で囲んでいるため
+            if (INLINE.contains(e.tagName())) continue;
             String name = e.id() + " " + e.className();
             if (name.trim().isEmpty()) continue;
             if (isJunkName(name)) hit.add(e);
@@ -107,6 +110,9 @@ public final class Extractor {
             if (e.parent() != null) e.remove();
         }
     }
+
+    private static final java.util.Set<String> INLINE = new java.util.HashSet<>(java.util.Arrays.asList(
+            "span", "b", "strong", "em", "i", "u", "font", "small", "big", "s", "del", "ins"));
 
     private static boolean isJunkName(String name) {
         // 単語の区切り（- _ 空白）ごとに、先頭が本文以外を表す語かどうかを見る。
